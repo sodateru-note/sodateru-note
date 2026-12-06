@@ -10,6 +10,7 @@
 <style>
 :root{color-scheme:light;--bg:#f6f2e9;--paper:#fffdf8;--ink:#202d29;--sub:#4d6158;--accent:#235d47;--pale:#eaf2e9;--line:#c6d1c8;--red:#912e20}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}header,main,nav{max-width:710px;margin:auto}header{padding:17px 17px 9px;display:flex;justify-content:space-between;align-items:center;gap:12px}header strong{font-size:1.1rem}header span{color:var(--sub);font-size:.875rem}main{padding:12px 17px 36px}nav{padding:5px 15px 4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}button,textarea{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,textarea:focus-visible{outline:3px solid #527baa;outline-offset:3px}nav button{padding:8px 2px;min-height:48px;background:transparent;border:0;border-bottom:3px solid transparent;font-size:.83rem;line-height:1.25}nav button[aria-current=page]{border-color:var(--accent);color:var(--accent);font-weight:750}main:focus{outline:0}.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 14px}.hero{padding:24px 20px;background:var(--pale)}h1,h2,p{margin:0 0 10px}h1{font-size:1.55rem;line-height:1.3;letter-spacing:.01em}h2{font-size:1.12rem}.muted{color:var(--sub);font-size:.92rem}.badge{display:inline-block;background:var(--paper);padding:3px 9px;border-radius:8px;color:var(--sub);font-size:.82rem;margin-bottom:8px}.buttons,.choices,.rows{display:grid;gap:9px}.btn,.row,.choice{min-height:48px;border:1px solid #97a99c;border-radius:10px;background:white;text-align:left;padding:9px 13px}.btn{text-align:center;font-weight:700}.primary{background:var(--accent);border-color:var(--accent);color:white}.btn:disabled{background:#e9e9e3;color:#5b605b;border-color:var(--line);cursor:default}.choice[aria-pressed=true]{background:var(--pale);border:2px solid var(--accent);padding:8px 12px}.choice:disabled{cursor:default}.row strong{display:block}.space{margin:12px 0}.meter{width:100%;accent-color:var(--accent)}.receipt{color:var(--accent)}.error,.wrong{color:var(--red)}textarea{width:100%;min-height:100px;border:1px solid #8b9b8f;background:#fff;border-radius:10px;padding:9px;margin-bottom:8px;resize:vertical;color:inherit}.note-body{white-space:pre-wrap;overflow-wrap:anywhere}details{margin-top:8px}summary{cursor:pointer}.subtle{font-size:.85rem;color:var(--sub)}
+.subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,144px),1fr));gap:9px}.quiz-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:.88rem;color:var(--sub)}.quiz-bar button{min-height:44px}
 </style>
 </head>
 <body>
@@ -22,6 +23,18 @@
 'use strict';
 const questions=JSON.parse(document.getElementById('bank').textContent);
 const byId=new Map(questions.map(q=>[q.id,q]));
+const subjects=[...new Set(questions.map(q=>q.subject))];
+function queueFor(kind,selectedSubject='',random=Math.random){
+ const pool=(kind==='review'?wrongList():questions.filter(q=>!selectedSubject||q.subject===selectedSubject)).map(q=>q.id);
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ return pool;
+}
+function validatedQueue(ids,kind,selectedSubject,id){
+ const allowed=q=>q&&(kind==='review'||!selectedSubject||q.subject===selectedSubject);
+ const queue=[...new Set((Array.isArray(ids)?ids:[]).filter(key=>allowed(byId.get(key))))];
+ if(queue.includes(id))return queue;
+ return [id,...questions.filter(q=>q.id!==id&&allowed(q)&&kind==='regular').map(q=>q.id)];
+}
 const storeKey='sodateru-note.pt-preview.original.v1';
 const tabs={home:'ホーム',quiz:'問題を解く',notes:'ノート',stats:'成績',community:'育てるノート'};
 const main=document.getElementById('main'),nav=document.getElementById('nav');
@@ -39,7 +52,10 @@ function restore(raw){
     const q=byId.get(x.resume?.id);
     if(q){
       const selected=[...new Set((Array.isArray(x.resume.selected)?x.resume.selected:[]).filter(i=>validPick(q,i)))].slice(0,q.correctIndices.length);
-      safe.resume={id:q.id,selected,graded:x.resume.graded===true&&selected.length===q.correctIndices.length};
+      const kind=['regular','review','single'].includes(x.resume.kind)?x.resume.kind:'regular';
+      const subject=kind==='regular'&&x.resume.subject===q.subject?q.subject:'';
+      const queue=kind==='single'?[q.id]:validatedQueue(x.resume.queue,kind,subject,q.id);
+      safe.resume={id:q.id,selected,graded:x.resume.graded===true&&selected.length===q.correctIndices.length,kind,subject,queue};
     }
   }catch{}
   return safe;
@@ -48,7 +64,7 @@ function grade(q,selected){
   const expected=new Set(q.correctIndices);
   return new Set(selected).size===selected.length&&selected.length===expected.size&&selected.every(i=>expected.has(i));
 }
-let study=blank(),saved=true,view='home',open=null,mode='regular',subject='',noteMessage='';
+let study=blank(),saved=true,view='home',open=null,noteMessage='';
 try{study=restore(window.localStorage.getItem(storeKey))}catch{saved=false}
 function persist(){
   try{window.localStorage.setItem(storeKey,JSON.stringify(study));saved=true}catch{saved=false}
@@ -64,51 +80,66 @@ const btn=(label,action,extra='',primary=false,disabled=false)=>'<button type="b
 const summary=()=>questions.reduce((s,q)=>{const a=study.attempts[q.id];if(a===true)s.correct++;if(typeof a==='boolean')s.done++;if(a===false)s.wrong++;return s},{correct:0,done:0,wrong:0});
 const storageText=()=>saved?'学習記録は、このブラウザに保存されます。別の端末・ブラウザには引き継がれません。':'このブラウザに保存できません。ページを閉じると直近の変更を失う場合があります。';
 const wrongList=()=>questions.filter(q=>study.attempts[q.id]===false);
-function resumeStatus(){const r=study.resume,q=r&&byId.get(r.id);return q?q.subject+' ・ '+(r.graded?'解説まで確認済み':'解答途中'):''}
-function questionRow(q,action='open'){
- const a=study.attempts[q.id];
- return '<button type="button" class="row" data-a="'+esc(action)+'" data-id="'+esc(q.id)+'"><span class="subtle">'+esc(q.subject)+' ・ '+(a===true?'正解':a===false?'復習待ち':'未解答')+'</span><strong>'+esc(q.text)+'</strong></button>';
+function resumeStatus(){
+ const r=study.resume,q=r&&byId.get(r.id);
+ return q?(r.kind==='review'?'復習':r.subject||q.subject)+' ・ '+(r.graded?'解説まで確認済み':'解答途中'):'';
+}
+function subjectButtons(){
+ return '<div class="subject-grid">'+subjects.map(s=>btn(s+'（'+questions.filter(q=>q.subject===s).length+'問）','subject','data-subject="'+esc(s)+'"')).join('')+'</div>';
 }
 function quiz(){
  if(open){
   const q=byId.get(open.id);const right=open.graded&&grade(q,open.selected);
-  const next=(mode==='review'?wrongList():questions.filter(x=>!subject||x.subject===subject)).find(x=>x.id!==q.id&&study.attempts[x.id]!==true);
+  const position=open.queue.indexOf(q.id);
+  const next=open.queue[position+1];
+  const label=open.kind==='review'?'復習':open.kind==='single'?'ノートから':open.subject||'全科目ランダム';
   const cards=q.choices.map((choice,i)=>'<button type="button" data-a="choice" data-n="'+i+'" class="choice" aria-pressed="'+open.selected.includes(i)+'"'+(open.graded?' disabled':'')+'>'+esc((i+1)+'. '+choice)+'</button>').join('');
-  const feedback=open.graded?'<section class="card" aria-label="解説"><h2 class="'+(right?'receipt':'wrong')+'">'+(right?'正解':'もう一度できるように')+'</h2><p><strong>正答：'+q.correctIndices.map(i=>esc(q.choices[i])).join('、')+'</strong></p><p>'+esc(q.explanation)+'</p><label for="memo"><strong>自分のメモ</strong> <span class="subtle">非公開・600字まで</span></label><textarea id="memo" maxlength="600">'+esc(study.notes[q.id]||'')+'</textarea><div class="buttons">'+btn('メモを保存','memo')+(next?btn('次の問題','next','data-id="'+esc(next.id)+'"',true):btn(mode==='review'?'復習一覧へ':'科目一覧へ',mode==='review'?'review':'subjects','',true))+'</div><p id="memo-info" class="'+(saved?'receipt':'error')+'" role="status">'+esc(noteMessage)+'</p></section>':'';
-  return '<div class="buttons space">'+btn(mode==='review'?'復習一覧へ':'科目一覧へ',mode==='review'?'review':'subjects')+'</div><section class="card"><p class="badge">'+esc(q.subject)+' ・ 新作</p><h1>'+esc(q.text)+'</h1><p>'+q.correctIndices.length+'つ選んでください</p><div class="choices">'+cards+(!open.graded?btn('解答を確認する','grade','',true,open.selected.length!==q.correctIndices.length):'')+'</div></section>'+feedback;
+  const feedback=open.graded?'<section class="card" aria-label="解説"><h2 class="'+(right?'receipt':'wrong')+'">'+(right?'正解':'もう一度できるように')+'</h2><p><strong>正答：'+q.correctIndices.map(i=>esc(q.choices[i])).join('、')+'</strong></p><p>'+esc(q.explanation)+'</p><label for="memo"><strong>自分のメモ</strong> <span class="subtle">非公開・600字まで</span></label><textarea id="memo" maxlength="600">'+esc(study.notes[q.id]||'')+'</textarea><div class="buttons">'+btn('メモを保存','memo')+(next?btn('次の問題','next','',true):btn(open.kind==='single'?'自分のノートへ':'この回を終える','finish','',true))+'</div><p id="memo-info" class="'+(saved?'receipt':'error')+'" role="status">'+esc(noteMessage)+'</p></section>':'';
+  return '<div class="quiz-bar"><span>'+esc(label)+' ・ '+(position+1)+' / '+open.queue.length+'問</span>'+btn(open.kind==='review'?'成績へ':open.kind==='single'?'ノートへ':'出題方法を選ぶ',open.kind==='review'?'stats':open.kind==='single'?'notes':'subjects')+'</div><section class="card"><p class="badge">'+esc(q.subject)+' ・ 新作</p><h1>'+esc(q.text)+'</h1><p>'+q.correctIndices.length+'つ選んでください</p><div class="choices">'+cards+(!open.graded?btn('解答を確認する','grade','',true,open.selected.length!==q.correctIndices.length):'')+'</div></section>'+feedback;
  }
- const subjects=[...new Set(questions.map(q=>q.subject))];
- if(subject)return '<section class="card"><h1>'+esc(subject)+'</h1><div class="buttons space">'+btn('科目一覧へ','subjects')+'</div><div class="rows">'+questions.filter(q=>q.subject===subject).map(q=>questionRow(q)).join('')+'</div></section>';
- return '<section class="card"><h1>科目から選ぶ</h1><p class="muted">オリジナル問題のみを収録しています。</p><div class="buttons">'+subjects.map(s=>btn(s+'（'+questions.filter(q=>q.subject===s).length+'問）','subject','data-subject="'+esc(s)+'"')).join('')+'</div></section>';
+ return '<section class="card hero"><p class="badge">PT基礎</p><h1>出題方法を選ぶ</h1><p>出題を始めると、問題と選択肢が1問ずつ表示されます。</p><div class="buttons">'+btn('全科目ランダム（'+questions.length+'問）','random','',true)+(study.resume?btn('続きから','resume'):'')+'</div></section><section class="card"><h2>指定科目だけ解く</h2>'+subjectButtons()+'</section>';
 }
 function body(){
  const {correct,done,wrong}=summary();
  if(view==='quiz')return quiz();
- if(view==='review')return '<section class="card"><h1>間違えた問題</h1><p class="muted">解き直して正解すると一覧から外れます。</p><div class="rows">'+(wrong?wrongList().map(q=>questionRow(q,'retry')).join(''):'復習待ちの問題はありません。')+'</div></section>';
+ if(view==='review')return '<section class="card"><h1>間違えた問題</h1><p>復習待ちの問題はありません。</p><div class="buttons">'+btn('出題方法を選ぶ','subjects')+'</div></section>';
+ if(view==='finished')return '<section class="card hero"><h1>この回の出題が終わりました</h1><p>解答と保存したメモは、成績・ノートから確認できます。</p><div class="buttons">'+btn('新しく問題を解く','subjects','',true)+btn('成績へ','stats')+'</div></section>';
  if(view==='notes')return '<section class="card"><h1>自分のノート</h1><p class="muted">解説画面で保存したメモです。ほかの人には公開されません。</p></section>'+questions.filter(q=>study.notes[q.id]).map(q=>'<section class="card"><h2>'+esc(q.subject)+'</h2><p class="note-body">'+esc(study.notes[q.id])+'</p>'+btn('問題を開く','open','data-id="'+esc(q.id)+'"')+'</section>').join('');
  if(view==='stats')return '<section class="card"><h1>成績</h1><p>解答済み '+done+' / '+questions.length+'問</p><p>最新の解答で正解 '+correct+'問</p><div class="buttons">'+btn('間違えた問題を復習（'+wrong+'問）','review','',true)+'</div></section>';
  if(view==='community')return '<section class="card"><p class="badge">今後の機能</p><h1>みんなのノート</h1><p>同じ科目に取り組む仲間の「覚え方」や「まとめ画像」を、問題と一緒に見られる場所を考えています。</p><p class="muted">この試用版では登録や投稿はできません。問題・解説・自分のノートはゲストのまま使えます。</p></section>';
- return '<section class="card hero"><p class="badge">PT基礎 · オリジナル12問</p><h1>まずは6割を確実に。</h1><p>問題を解いて、覚え方を自分のノートに。</p><progress class="meter" aria-label="解答済み" max="'+questions.length+'" value="'+done+'"></progress><p class="muted">解答済み '+done+' / '+questions.length+'問</p><div class="buttons">'+(study.resume?btn('続きから','resume','',true)+ '<p class="subtle">'+esc(resumeStatus())+'</p>':'')+btn('科目から問題を選ぶ','subjects','',!study.resume)+(wrong?btn('間違えた問題を復習（'+wrong+'問）','review'):'')+'</div></section><section class="card"><h2>登録なしで使えます</h2><p class="muted">'+esc(storageText())+' プライベートブラウズや履歴データの削除では消えることがあります。試用版に個人情報は入力しないでください。</p></section>';
+ return '<section class="card hero"><p class="badge">PT基礎 · オリジナル12問</p><h1>まずは6割を確実に。</h1><p>問題を解いて、覚え方を自分のノートに。</p><progress class="meter" aria-label="解答済み" max="'+questions.length+'" value="'+done+'"></progress><p class="muted">解答済み '+done+' / '+questions.length+'問</p><div class="buttons">'+(study.resume?btn('続きから','resume','',true)+ '<p class="subtle">'+esc(resumeStatus())+'</p>':'')+btn('出題方法を選ぶ','subjects','',!study.resume)+(wrong?btn('間違えた問題を復習（'+wrong+'問）','review'):'')+'</div></section><section class="card"><h2>科目から始める</h2>'+subjectButtons()+'</section><section class="card"><h2>登録なしで使えます</h2><p class="muted">'+esc(storageText())+' プライベートブラウズや履歴データの削除では消えることがあります。試用版に個人情報は入力しないでください。</p></section>';
 }
 function render(focus=true){
- nav.innerHTML=Object.entries(tabs).map(([k,v])=>'<button type="button" data-a="nav" data-view="'+k+'"'+((view==='review'?'stats':view)===k?' aria-current="page"':'')+'>'+v+'</button>').join('');
+ nav.innerHTML=Object.entries(tabs).map(([k,v])=>'<button type="button" data-a="nav" data-view="'+k+'"'+((view==='review'?'stats':view==='finished'?'quiz':view)===k?' aria-current="page"':'')+'>'+v+'</button>').join('');
  main.innerHTML=body()+(!saved&&view!=='home'?'<p role="status" class="error">'+esc(storageText())+'</p>':'');
  if(focus){main.focus({preventScroll:true});window.scrollTo(0,0)}
 }
-function openQuestion(id,retry=false,from='regular',resume=false){
- if(!byId.has(id))return;
- mode=from;view='quiz';
- if(resume&&study.resume?.id===id)open=structuredClone(study.resume);
- else if(!retry&&study.resume?.id===id)open=structuredClone(study.resume);
- else open={id,selected:[],graded:false};
+function showQuestion(item){
+ open=structuredClone(item);view='quiz';
  study.resume=structuredClone(open);persist();noteMessage='';render();
+}
+function startSession(kind='regular',subject=''){
+ if(subject&&!subjects.includes(subject))return;
+ const queue=queueFor(kind,subject);
+ if(!queue.length){open=null;view='review';render();return}
+ showQuestion({id:queue[0],selected:[],graded:false,kind,subject,queue});
 }
 document.body.addEventListener('click',event=>{
  const b=event.target.closest('button[data-a]');
  if(!b||b.disabled)return;
  const {a,id,n}=b.dataset;
- if(a==='resume')return openQuestion(study.resume?.id,false,'regular',true);
- if(a==='open'||a==='retry'||a==='next')return openQuestion(id,a!=='open',a==='retry'?'review':a==='next'?mode:'regular');
+ if(a==='resume'&&study.resume)return showQuestion(study.resume);
+ if(a==='open'&&byId.has(id))return showQuestion({id,selected:[],graded:false,kind:'single',subject:'',queue:[id]});
+ if(a==='random')return startSession();
+ if(a==='subject')return startSession('regular',b.dataset.subject);
+ if(a==='review')return startSession('review');
+ if(a==='next'&&open?.graded){
+  const next=open.queue[open.queue.indexOf(open.id)+1];
+  if(next)return showQuestion({...open,id:next,selected:[],graded:false});
+ }
+ if(a==='finish'&&open?.graded){
+  view=open.kind==='single'?'notes':'finished';open=null;study.resume=null;persist();render();return;
+ }
  if(a==='choice'&&open&&!open.graded){
   open.selected=choose(byId.get(open.id),open.selected,Number(n));
   study.resume=structuredClone(open);persist();render(false);
@@ -128,10 +159,9 @@ document.body.addEventListener('click',event=>{
   persist();noteMessage=saved?(memo?'このブラウザに保存しました。':'メモを削除しました。'):'保存できませんでした。入力は画面に残っています。';
   const info=main.querySelector('#memo-info');info.className=saved?'receipt':'error';info.textContent=noteMessage;return;
  }
- if(a==='subject'){subject=b.dataset.subject;view='quiz';open=null;render();return}
- if(a==='subjects'||a==='review'||a==='nav'){
-  open=null;subject='';noteMessage='';
-  view=a==='nav'?b.dataset.view:a==='review'?'review':'quiz';
+ if(a==='subjects'||a==='stats'||a==='notes'||a==='nav'){
+  open=null;noteMessage='';
+  view=a==='nav'?b.dataset.view:a==='subjects'?'quiz':a;
   render();
  }
 });
