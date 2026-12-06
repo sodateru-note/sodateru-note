@@ -1,171 +1,680 @@
-<!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#f6f2e9">
-<title>育てるノート｜ゲスト学習の試用版</title>
-<style>
-:root{color-scheme:light;--bg:#f6f2e9;--paper:#fffdf8;--ink:#202d29;--sub:#4d6158;--accent:#235d47;--pale:#eaf2e9;--line:#c6d1c8;--red:#912e20}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}header,main,nav{max-width:710px;margin:auto}header{padding:17px 17px 9px;display:flex;justify-content:space-between;align-items:center;gap:12px}header strong{font-size:1.1rem}header span{color:var(--sub);font-size:.875rem}main{padding:12px 17px 36px}nav{padding:5px 15px 4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}button,textarea{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,textarea:focus-visible{outline:3px solid #527baa;outline-offset:3px}nav button{padding:8px 2px;min-height:48px;background:transparent;border:0;border-bottom:3px solid transparent;font-size:.83rem;line-height:1.25}nav button[aria-current=page]{border-color:var(--accent);color:var(--accent);font-weight:750}main:focus{outline:0}.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 14px}.hero{padding:24px 20px;background:var(--pale)}h1,h2,p{margin:0 0 10px}h1{font-size:1.55rem;line-height:1.3;letter-spacing:.01em}h2{font-size:1.12rem}.muted{color:var(--sub);font-size:.92rem}.badge{display:inline-block;background:var(--paper);padding:3px 9px;border-radius:8px;color:var(--sub);font-size:.82rem;margin-bottom:8px}.buttons,.choices,.rows{display:grid;gap:9px}.btn,.row,.choice{min-height:48px;border:1px solid #97a99c;border-radius:10px;background:white;text-align:left;padding:9px 13px}.btn{text-align:center;font-weight:700}.primary{background:var(--accent);border-color:var(--accent);color:white}.btn:disabled{background:#e9e9e3;color:#5b605b;border-color:var(--line);cursor:default}.choice[aria-pressed=true]{background:var(--pale);border:2px solid var(--accent);padding:8px 12px}.choice:disabled{cursor:default}.row strong{display:block}.space{margin:12px 0}.meter{width:100%;accent-color:var(--accent)}.receipt{color:var(--accent)}.error,.wrong{color:var(--red)}textarea{width:100%;min-height:100px;border:1px solid #8b9b8f;background:#fff;border-radius:10px;padding:9px;margin-bottom:8px;resize:vertical;color:inherit}.note-body{white-space:pre-wrap;overflow-wrap:anywhere}details{margin-top:8px}summary{cursor:pointer}.subtle{font-size:.85rem;color:var(--sub)}
-.subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,144px),1fr));gap:9px}.quiz-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:.88rem;color:var(--sub)}.quiz-bar button{min-height:44px}
-</style>
-</head>
-<body>
-<header><strong>育てるノート</strong><span>PT試用版 · ゲスト</span></header>
-<nav id="nav" aria-label="メインメニュー"></nav>
-<main id="main" tabindex="-1"></main>
+<!doctype html><html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#1a2847"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="育てるノート">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" href="./favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap" rel="stylesheet">
+<title>育てるノート｜操作試用版</title><style>
+:root {
+  --yellow: #f5d547;
+  --yellow-light: #fdf6cc;
+  --yellow-mid: #f9e87a;
+  --navy: #1a2847;
+  --navy-light: #2d4070;
+  --orange: #e8722a;
+  --orange-light: #fdeee3;
+  --teal: #3ab5b5;
+  --teal-light: #e0f5f5;
+  --cream: #fffef5;
+  --warm-white: #fafaf2;
+  --text: #1a1a1a;
+  --text-soft: #555;
+  --text-light: #999;
+  --correct: #2d8a4e;
+  --correct-bg: #e8f5ed;
+  --wrong: #c0392b;
+  --wrong-bg: #fdecea;
+  --border: #e8e4d8;
+  --card-shadow: 0 2px 16px rgba(26,40,71,0.10);
+  --radius: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+}
+#app-loading {
+  position: fixed; inset: 0;
+  background: var(--navy);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 9999; gap: 16px;
+}
+#app-loading .logo {
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-size: 28px; font-weight: 900; color: var(--yellow);
+}
+#app-loading .spinner {
+  width: 36px; height: 36px;
+  border: 4px solid rgba(245,213,71,0.3);
+  border-top-color: var(--yellow);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.header {
+  background: var(--navy);
+  padding: 14px 18px 12px;
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.header-logo {
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-size: 20px; font-weight: 900;
+  color: var(--yellow);
+  letter-spacing: -0.02em; line-height: 1;
+}
+.header-logo span {
+  font-size: 11px; font-weight: 400;
+  color: rgba(255,255,255,0.6);
+  display: block; margin-top: 2px; letter-spacing: 0.05em;
+}
+.countdown-box {
+  background: var(--yellow); border-radius: 12px;
+  padding: 6px 12px; text-align: center;
+  cursor: pointer; transition: transform 0.15s; min-width: 80px;
+}
+.countdown-box:active { transform: scale(0.96); }
+.countdown-days {
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-size: 22px; font-weight: 900; color: var(--navy); line-height: 1;
+}
+.countdown-label { font-size: 10px; color: var(--navy); font-weight: 700; opacity: 0.7; }
+
+.nav-tabs {
+  background: white; display: flex;
+  border-bottom: 2px solid var(--border);
+  position: sticky; top: 66px; z-index: 99;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.nav-tab {
+  flex: 1; padding: 10px 4px; text-align: center;
+  font-size: 10px; font-weight: 700; color: var(--text-light);
+  cursor: pointer; border-bottom: 3px solid transparent;
+  margin-bottom: -2px; transition: all 0.2s; user-select: none;
+}
+.nav-tab.active { color: var(--navy); border-bottom-color: var(--orange); }
+.nav-tab .tab-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+
+.screen { display: none; padding: 16px 14px 100px; animation: fadeUp 0.25s ease; }
+.screen.active { display: block; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5); z-index: 500;
+  align-items: flex-end; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal-sheet {
+  background: white; width: 100%; max-width: 480px;
+  border-radius: 24px 24px 0 0; padding: 24px 20px 40px;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+.modal-title {
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-size: 18px; font-weight: 900; color: var(--navy);
+  margin-bottom: 6px; text-align: center;
+}
+.modal-sub { font-size: 13px; color: var(--text-soft); text-align: center; margin-bottom: 20px; line-height: 1.6; }
+.modal-input {
+  width: 100%; padding: 14px; border: 2px solid var(--border);
+  border-radius: 12px; font-size: 16px; font-family: inherit;
+  outline: none; color: var(--text); margin-bottom: 14px;
+}
+.modal-input:focus { border-color: var(--orange); }
+.modal-btn {
+  width: 100%; padding: 16px; border: none; border-radius: 12px;
+  font-size: 15px; font-weight: 700; font-family: inherit;
+  cursor: pointer; background: var(--navy); color: var(--yellow);
+}
+
+.home-hero {
+  background: var(--navy); border-radius: var(--radius);
+  padding: 20px 18px 18px; margin-bottom: 14px;
+  position: relative; overflow: hidden;
+}
+.home-hero::before {
+  content: '✳︎'; position: absolute; right: 16px; top: 14px;
+  font-size: 36px; color: var(--orange); opacity: 0.9;
+}
+.home-hero-label {
+  font-size: 11px; font-weight: 700; color: var(--orange);
+  letter-spacing: 0.1em; margin-bottom: 6px;
+}
+.home-hero h2 {
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-size: 22px; font-weight: 900; color: var(--yellow);
+  margin-bottom: 6px; line-height: 1.2;
+}
+.home-hero p { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.7; }
+
+.progress-card {
+  background: white; border-radius: var(--radius);
+  padding: 16px; margin-bottom: 14px;
+  box-shadow: var(--card-shadow); border-left: 5px solid var(--yellow);
+}
+.progress-card h3 { font-size: 13px; color: var(--text-soft); margin-bottom: 12px; font-weight: 700; }
+.progress-bar-wrap { background: var(--border); border-radius: 99px; height: 10px; overflow: hidden; margin-bottom: 8px; }
+.progress-bar {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--orange), var(--yellow));
+  transition: width 0.8s cubic-bezier(.4,0,.2,1);
+}
+.progress-stats { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-soft); }
+.progress-stats strong { color: var(--orange); }
+
+.category-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.cat-main-tab {
+  flex: 1; padding: 10px; border-radius: 12px; border: 2px solid var(--border);
+  background: white; font-size: 13px; font-weight: 700;
+  cursor: pointer; color: var(--text-soft); transition: all 0.2s;
+  text-align: center; font-family: inherit;
+}
+.cat-main-tab.active { background: var(--navy); color: var(--yellow); border-color: var(--navy); }
+.cat-panel { display: none; }
+.cat-panel.active { display: block; }
+
+.category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.category-card {
+  background: white; border-radius: 12px; padding: 13px 10px;
+  box-shadow: var(--card-shadow); cursor: pointer; transition: transform 0.15s;
+  border-top: 4px solid var(--yellow); position: relative; overflow: hidden;
+}
+.category-card:active { transform: scale(0.97); }
+.category-card .cat-icon { font-size: 22px; margin-bottom: 6px; }
+.category-card .cat-name { font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 3px; line-height: 1.3; }
+.category-card .cat-count { font-size: 11px; color: var(--text-light); }
+.category-card .cat-rate { font-size: 11px; margin-top: 5px; font-weight: 900; color: var(--orange); }
+
+.random-btns { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.random-btn {
+  width: 100%; padding: 15px 18px; border: none; border-radius: 14px;
+  font-size: 14px; font-weight: 700; font-family: inherit;
+  cursor: pointer; display: flex; align-items: center; gap: 10px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.random-btn:active { transform: scale(0.98); }
+.random-btn-all  { background: var(--navy);   color: var(--yellow); box-shadow: 0 4px 16px rgba(26,40,71,0.3); }
+.random-btn-common { background: var(--orange); color: white; box-shadow: 0 4px 16px rgba(232,114,42,0.3); }
+.random-btn-special { background: var(--teal);  color: white; box-shadow: 0 4px 16px rgba(58,181,181,0.25); }
+.random-btn .btn-label { flex: 1; text-align: left; }
+.random-btn .btn-sub { font-size: 11px; opacity: 0.75; font-weight: 400; }
+.random-btn .btn-arrow { font-size: 18px; }
+
+.quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.quiz-progress-text { font-size: 13px; color: var(--text-soft); }
+.quiz-progress-text strong { color: var(--navy); font-size: 16px; }
+.quiz-category-badge {
+  font-size: 11px; padding: 4px 10px; border-radius: 99px;
+  background: var(--yellow); color: var(--navy); font-weight: 900;
+}
+.quiz-progress-bar { background: var(--border); border-radius: 99px; height: 6px; margin-bottom: 16px; overflow: hidden; }
+.quiz-progress-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--orange), var(--yellow)); transition: width 0.4s ease;
+}
+.question-card {
+  background: white; border-radius: var(--radius);
+  padding: 18px; box-shadow: var(--card-shadow); margin-bottom: 12px;
+  border-top: 5px solid var(--orange);
+}
+.question-meta { font-size: 11px; color: var(--text-light); margin-bottom: 8px; }
+.question-text { font-size: 15px; line-height: 1.75; font-weight: 500; color: var(--navy); }
+
+.choices-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+.choice-btn {
+  background: white; border: 2px solid var(--border); border-radius: 12px;
+  padding: 13px 14px; text-align: left; font-size: 14px; line-height: 1.5;
+  cursor: pointer; transition: all 0.15s; display: flex; align-items: flex-start; gap: 10px;
+  font-family: inherit; color: var(--text);
+}
+.choice-btn:active { transform: scale(0.98); }
+.choice-num {
+  min-width: 26px; height: 26px; border-radius: 50%;
+  background: var(--border); color: var(--text-soft);
+  font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.choice-btn.correct  { border-color: var(--correct); background: var(--correct-bg); }
+.choice-btn.correct .choice-num { background: var(--correct); color: white; }
+.choice-btn.wrong    { border-color: var(--wrong);   background: var(--wrong-bg); }
+.choice-btn.wrong .choice-num   { background: var(--wrong);   color: white; }
+.choice-btn.selected { border-color: var(--orange); background: var(--orange-light); }
+.choice-btn.selected .choice-num { background: var(--orange); color: white; }
+.choice-btn:disabled { cursor: default; }
+
+.answer-panel { background: white; border-radius: var(--radius); overflow: hidden; box-shadow: var(--card-shadow); margin-bottom: 12px; display: none; }
+.answer-panel.show { display: block; }
+.answer-result { padding: 13px 16px; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.answer-result.correct { background: var(--correct-bg); color: var(--correct); }
+.answer-result.wrong   { background: var(--wrong-bg);   color: var(--wrong); }
+
+.explanation-tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--warm-white); }
+.exp-tab {
+  flex: 1; padding: 10px 4px; font-size: 11px; text-align: center;
+  cursor: pointer; color: var(--text-light);
+  border-bottom: 3px solid transparent; margin-bottom: -1px; transition: all 0.2s; font-weight: 700;
+}
+.exp-tab.active { color: var(--orange); border-bottom-color: var(--orange); }
+
+.exp-content { padding: 14px; }
+.exp-text { font-size: 13px; line-height: 1.85; color: var(--text); }
+.exp-text strong { color: var(--navy); }
+.exp-text .keyword {
+  background: var(--yellow-light); color: var(--navy);
+  padding: 1px 6px; border-radius: 4px; font-weight: 700;
+  border-bottom: 2px solid var(--yellow);
+}
+.exp-image-area {
+  background: var(--warm-white); border-radius: 10px;
+  padding: 16px; text-align: center; margin-top: 10px;
+  border: 2px dashed var(--border);
+}
+.exp-image-area img { width: 100%; border-radius: 8px; display: block; }
+.exp-image-area .img-ph { font-size: 36px; margin-bottom: 8px; }
+.exp-image-area p { font-size: 12px; color: var(--text-light); line-height: 1.6; }
+
+.quiz-actions { display: flex; gap: 8px; margin-top: 4px; }
+.btn-secondary {
+  flex: 1; padding: 14px; border-radius: 12px; border: 2px solid var(--border);
+  background: white; font-size: 14px; font-weight: 700; cursor: pointer;
+  color: var(--text-soft); font-family: inherit; transition: all 0.15s;
+}
+.btn-primary {
+  flex: 2; padding: 14px; border-radius: 12px; border: none;
+  background: var(--navy); font-size: 14px; font-weight: 700;
+  cursor: pointer; color: var(--yellow); font-family: inherit; transition: all 0.15s;
+}
+.btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
+
+.note-add-btn {
+  width: 100%; padding: 14px; border-radius: var(--radius);
+  border: 2px dashed var(--yellow); background: var(--yellow-light);
+  color: var(--navy); font-size: 14px; font-weight: 700;
+  cursor: pointer; margin-bottom: 16px; font-family: inherit;
+}
+.section-title {
+  font-size: 12px; font-weight: 900; color: var(--text-soft);
+  margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+  display: flex; align-items: center; gap: 6px;
+}
+.memo-card {
+  background: white; border-radius: 12px; padding: 14px;
+  box-shadow: var(--card-shadow); margin-bottom: 9px;
+  border-left: 5px solid var(--orange); cursor: pointer;
+}
+.memo-card .memo-q { font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--navy); }
+.memo-card .memo-preview { font-size: 12px; color: var(--text-soft); line-height: 1.6; }
+.memo-card .memo-tags { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+.memo-tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--yellow-light); color: var(--navy); font-weight: 700; }
+.memo-tag.wrong-tag { background: var(--wrong-bg); color: var(--wrong); }
+
+.note-folder-grid{display:flex;flex-direction:column;gap:12px}.note-folder-card{background:white;border-radius:var(--radius);padding:16px;box-shadow:var(--card-shadow);border-left:6px solid var(--yellow);cursor:pointer;display:flex;align-items:center;gap:12px}.note-folder-card:active{transform:scale(.98)}.note-folder-icon{font-size:30px}.note-folder-title{font-size:15px;font-weight:900;color:var(--navy)}.note-folder-sub{font-size:12px;color:var(--text-soft);margin-top:3px}.note-back-btn{border:none;background:var(--navy);color:var(--yellow);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;margin-bottom:14px;cursor:pointer}.empty-note{background:white;border-radius:var(--radius);padding:22px 16px;text-align:center;box-shadow:var(--card-shadow);color:var(--text-soft);font-size:13px;line-height:1.7}.note-card-actions{display:flex;gap:8px;margin-top:10px}.note-mini-btn{flex:1;border:1px solid var(--border);background:var(--warm-white);border-radius:10px;padding:8px;font-size:12px;font-weight:700;color:var(--navy);cursor:pointer}
+
+.note-search-card {
+  background: white; border-radius: var(--radius); padding: 14px;
+  box-shadow: var(--card-shadow); margin-bottom: 14px;
+  border-left: 6px solid var(--teal);
+}
+.note-search-input {
+  width: 100%; border: 2px solid var(--border); border-radius: 12px;
+  padding: 12px; font-family: inherit; font-size: 13px; outline: none;
+}
+.note-search-input:focus { border-color: var(--teal); }
+.tag-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag-chip {
+  border: 1px solid var(--border); background: var(--warm-white);
+  color: var(--navy); border-radius: 99px; padding: 6px 10px;
+  font-size: 11px; font-weight: 900; cursor: pointer; font-family: inherit;
+}
+.tag-chip:active { transform: scale(0.97); }
+.note-search-result-title {
+  font-size: 12px; font-weight: 900; color: var(--text-soft);
+  margin: 12px 0 8px;
+}
+
+.social-compose{background:white;border-radius:var(--radius);padding:14px;box-shadow:var(--card-shadow);margin-bottom:14px;border-top:5px solid var(--teal)}.social-compose-title{font-size:15px;font-weight:900;color:var(--navy);margin-bottom:8px}.social-input{width:100%;border:2px solid var(--border);border-radius:12px;padding:11px;font-family:inherit;font-size:13px;outline:none;margin-bottom:8px}.social-input:focus{border-color:var(--teal)}.social-post-btn{width:100%;border:none;border-radius:12px;background:var(--teal);color:white;padding:12px;font-weight:900;font-size:14px;font-family:inherit;cursor:pointer}.social-card{background:white;border-radius:var(--radius);box-shadow:var(--card-shadow);padding:14px;margin-bottom:12px}.social-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}.social-avatar{width:38px;height:38px;border-radius:50%;background:var(--yellow-light);display:flex;align-items:center;justify-content:center;font-size:20px}.social-name{font-size:13px;font-weight:900;color:var(--navy)}.social-date{font-size:11px;color:var(--text-light)}.social-title{font-size:14px;font-weight:900;color:var(--navy);margin-bottom:6px}.social-text{font-size:13px;color:var(--text-soft);line-height:1.7;margin-bottom:10px}.social-image-ph{width:100%;height:150px;border-radius:12px;background:linear-gradient(135deg,var(--yellow-light),var(--teal-light));display:flex;align-items:center;justify-content:center;font-size:44px;margin-bottom:10px}.social-actions{display:flex;gap:8px}.social-action-btn{flex:1;border:1px solid var(--border);background:var(--warm-white);border-radius:10px;padding:9px;font-size:12px;font-weight:700;color:var(--text-soft);cursor:pointer}
+
+
+/* ============================================================
+   「育てるノート」への導線
+   ============================================================ */
+.canva-note-banner,
+.canva-note-card {
+  background: linear-gradient(135deg, var(--navy), var(--navy-light));
+  border-radius: var(--radius);
+  padding: 16px;
+  color: white;
+  box-shadow: var(--card-shadow);
+  position: relative;
+  overflow: hidden;
+  border: 2px solid rgba(245,213,71,0.25);
+}
+.canva-note-banner { margin-bottom: 14px; }
+.canva-note-card { margin: 0 14px 14px; }
+.canva-note-banner::before,
+.canva-note-card::before {
+  content: '📘';
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  font-size: 38px;
+  opacity: 0.22;
+}
+.canva-note-label {
+  display: inline-block;
+  background: var(--yellow);
+  color: var(--navy);
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+.canva-note-title {
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--yellow);
+  line-height: 1.35;
+  margin-bottom: 6px;
+  padding-right: 42px;
+}
+.canva-note-text {
+  font-size: 12px;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.82);
+  margin-bottom: 12px;
+}
+.canva-note-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.canva-note-point {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.18);
+  color: white;
+  border-radius: 99px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.canva-note-btn {
+  display: block;
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+  background: var(--yellow);
+  color: var(--navy);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 900;
+}
+.canva-note-btn:active { transform: scale(0.98); }
+.canva-note-sub-btn {
+  display: block;
+  text-align: center;
+  margin-top: 8px;
+  color: rgba(255,255,255,0.75);
+  font-size: 11px;
+  text-decoration: underline;
+}
+.canva-mini-link {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--yellow-light);
+  border: 2px dashed var(--yellow);
+}
+.canva-mini-link-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+.canva-mini-link-text {
+  font-size: 12px;
+  color: var(--text-soft);
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+.canva-mini-link a {
+  color: var(--orange);
+  font-size: 13px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.q-image{
+  width:100%;
+  border-radius:18px;
+  margin-top:12px;
+  box-shadow:0 4px 14px rgba(0,0,0,0.08);
+}
+
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 14px; }
+.stat-box { background: white; border-radius: 12px; padding: 14px 8px; text-align: center; box-shadow: var(--card-shadow); }
+.stat-box .stat-num {
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-size: 26px; font-weight: 900; color: var(--navy); line-height: 1; margin-bottom: 3px;
+}
+.stat-box.hl .stat-num { color: var(--orange); }
+.stat-box .stat-label { font-size: 11px; color: var(--text-light); }
+.stats-section { margin-bottom: 16px; }
+.stats-section-header {
+  background: var(--navy); color: var(--yellow); padding: 10px 14px;
+  border-radius: 10px 10px 0 0; font-size: 13px; font-weight: 900;
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+}
+.stats-section-body {
+  background: white; border-radius: 0 0 10px 10px; padding: 14px;
+  box-shadow: var(--card-shadow); display: flex; flex-direction: column; gap: 12px;
+}
+.stat-bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: var(--text-soft); }
+.stat-bar-label strong { color: var(--orange); font-weight: 900; }
+.stat-bar-track { background: var(--border); border-radius: 99px; height: 8px; overflow: hidden; }
+.stat-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--orange), var(--yellow)); }
+
+.result-toast {
+  position: fixed; top: 80px; left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: var(--navy); color: var(--yellow);
+  padding: 11px 22px; border-radius: 99px;
+  font-size: 14px; font-weight: 700; opacity: 0;
+  pointer-events: none; transition: all 0.3s; z-index: 999; white-space: nowrap;
+}
+.result-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+html{background:var(--cream)}html:focus-within{scroll-behavior:auto}body{min-height:100dvh}.trial-shell{position:sticky;top:0;z-index:120;background:var(--navy);padding-top:env(safe-area-inset-top,0px)}.trial-shell .header,.trial-shell .nav-tabs{position:static}.header .countdown-box,.nav-tab,.category-card,.exp-tab{border-left:0;border-right:0;border-bottom-width:0;font-family:inherit}.header .countdown-box{border:0}.nav-tab{border-top:0;border-bottom:3px solid transparent;background:white}.category-card{text-align:left;width:100%;color:inherit}.category-card span{display:block}.category-card[disabled]{cursor:default}.random-btn[disabled]{opacity:.5;cursor:default}.choice-btn{text-align:left;width:100%}.question-text{font-weight:700}.bookmark{width:48px;flex:none;padding:14px 0}.btn-primary:disabled{opacity:.5}.supplement-title{font-size:18px;color:var(--navy);margin:0 0 12px}.small-note{font-size:12px;padding:8px 0;color:var(--text-soft)}.preview-panel{background:white;border-radius:var(--radius);box-shadow:var(--card-shadow);padding:14px;margin:0 0 12px;line-height:1.7}.preview-panel label{display:block;margin:9px 0 4px}.preview-stack{display:grid;gap:8px;margin-bottom:10px}.note-figure figcaption{font-size:12px;color:var(--text-soft)}.memo-content{white-space:pre-wrap;overflow-wrap:anywhere}.trial-dialog{position:fixed;inset:auto 0 0;margin:0 auto;border:0;max-width:480px;width:100%;background:transparent}.trial-dialog::backdrop{background:#0007}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #1a6fa8;outline-offset:2px}.screen:focus{outline:0}.quiz-actions+.random-btns{margin-top:12px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style></head><body><div class="trial-shell"><header class="header"><div class="header-logo">育てるノート<span id="course-label">PT国家試験対策</span></div><button type="button" class="countdown-box" data-a="countdown" aria-label="国試日を設定"><span class="countdown-days" id="countdown-days" style="display:block">－</span><span class="countdown-label">日まで</span></button></header><nav class="nav-tabs" id="nav" aria-label="メインメニュー"></nav></div>
+<main class="screen active" id="main" tabindex="-1"></main>
+<dialog id="exam-dialog" class="trial-dialog" aria-labelledby="exam-title"><div class="modal-sheet"><h2 class="modal-title" id="exam-title">🎯 国試日を設定する</h2><label for="exam-date" class="modal-sub">国家試験の日付</label><input type="date" id="exam-date" class="modal-input"><button type="button" data-a="date-save" class="modal-btn">設定する</button><button type="button" data-a="date-close" class="btn-secondary">キャンセル</button></div></dialog>
 <noscript>この試用版ではJavaScriptを有効にしてください。</noscript>
-<script id="bank" type="application/json">[{"id":"orig-pt-anat-001","courses":["pt"],"subject":"解剖学","text":"肘を机につけたまま、手のひらを上向きから下向きに返した。前腕に起こる骨の動きとして最も適切なのはどれか。","choices":["橈骨と尺骨が平行のまま一緒に回る","橈骨が尺骨の前を横切る","尺骨だけが橈骨の前を横切る","上腕骨が前腕で橈骨の前を横切る"],"correctIndices":[1],"explanation":"手のひらを下へ返す回内では、橈骨が尺骨の前を横切ります。肘が曲がる・伸びる運動とは別で、近位と遠位の橈尺関節が関わります。","sourceLabel":"オリジナル問題｜試用"},{"id":"orig-pt-anat-002","courses":["pt"],"subject":"解剖学","text":"向かい合う二つの骨が動く関節を模式図にする。滑膜関節の説明として適切なものを2つ選べ。","choices":["関節腔には滑液がある","関節包の外層が滑液を分泌する","骨の端同士は骨組織で連続する","関節面を覆う軟骨は摩擦を減らす"],"correctIndices":[0,3],"explanation":"滑液のある関節腔と関節軟骨によって、関節面同士が滑らかに動けます。滑液を産生するのは、関節包の外層ではなく内側の滑膜です。","sourceLabel":"オリジナル問題｜試用"},{"id":"orig-pt-anat-003","courses":["pt"],"subject":"解剖学","text":"膝を上から見た模式図で、大腿骨と脛骨の間に描かれた半月板に注目した。この構造の材質と働きの組み合わせで適切なのはどれか。","choices":["硝子軟骨：脛骨と腓骨を骨性に固定する","弾性軟骨：膝蓋骨を大腿骨へ引き寄せる","線維軟骨：関節面の適合を助け、荷重を分散する","緻密骨：大腿四頭筋の張力を直接脛骨へ伝える"],"correctIndices":[2],"explanation":"半月板は線維軟骨からなる構造で、大腿骨と脛骨の関節面の適合を助けます。接触面積が広がり、荷重が分散します。","sourceLabel":"オリジナル問題｜試用"},{"id":"orig-pt-phys-001","courses":["pt"],"subject":"生理学","text":"模擬データでは、測定Aの心拍数は70回/分、1回拍出量は80mL。測定Bではそれぞれ100回/分、60mLだった。1分あたりに心臓から送り出される血液量の変化はどれか。","choices":["0.4 L/分減少","1.6 L/分減少","変わらない","0.4 L/分増加"],"correctIndices":[3],"explanation":"心拍出量は心拍数×1回拍出量。Aは5.6 L/分、Bは6.0 L/分なので、0.4 L/分増えています。1回拍出量だけを比べると逆に見えます。","sourceLabel":"オリジナル問題｜試用"},{"id":"orig-pt-phys-002","courses":["pt"],"subject":"生理学","text":"呼吸の模型で、1回につき150mLはガス交換部まで届かないとする。Aは1回500mLで毎分12回、Bは1回300mLで毎分20回。1分あたりの肺胞換気量を比べた説明はどれか。","choices":["Aの方が1.2 L/分多い","Bの方が1.2 L/分多い","どちらも6.0 L/分","どちらも4.2 L/分"],"correctIndices":[0],"explanation":"肺胞換気量は（1回換気量−死腔量）×呼吸数。Aは4.2 L/分、Bは3.0 L/分です。総換気量はどちらも6.0 L/分ですが、浅く速い呼吸では死腔の分が多くなります。","sourceLabel":"オリジナル問題｜試用"},{"id":"orig-pt-phys-003","courses":["pt"],"subject":"生理学","text":"同じ筋を使い、関節の位置を変えずに発揮する力を段階的に強めた。力を高める一般的な神経筋の仕組みを2つ選べ。","choices":["活動する運動単位を減らす","活動する運動単位を増やす","活動中の運動単位の発火頻度を上げる","筋線維の活動電位1回あたりの高さを段階的に増やす"],"correctIndices":[1,2],"explanation":"筋の力は、参加する運動単位を増やすことと、活動中の単位をより頻繁に発火させることで調節されます。活動電位1回の高さを力に合わせて調節する仕組みではありません。","sourceLabel":"オリジナル問題｜試用"},{"id":"orig-pt-phys-004","courses":["pt"],"subject":"生理学","text":"密閉容器とゴム膜で吸気を再現する。ゴム膜を下へ引いて容器内を広げた直後、肺の模型に空気が入った。これに対応する実際の吸気の説明はどれか。","choices":["横隔膜が弛緩して下がり、肺胞内圧が大気圧より高くなる","横隔膜が収縮して上がり、肺胞内圧が大気圧より高くなる","横隔膜が弛緩して上がり、肺胞内圧が大気圧より低くなる","横隔膜が収縮して下がり、空気が流入する間は肺胞内圧が大気圧より低い"],"correctIndices":[3],"explanation":"吸気では横隔膜が収縮して下がり、胸郭内の容積が増えます。肺が広がると肺胞内圧が大気圧を下回り、空気が流入します。","sourceLabel":"オリジナル問題｜試用"},{"id":"orig-pt-kine-001","courses":["pt"],"subject":"運動学","text":"前腕を水平に保つ単純化した模型で、肘の軸から0.25m離れた点に24Nのおもりを下向きに掛けた。前腕の自重を無視したとき、おもりが肘に生じさせるモーメントの大きさはどれか。","choices":["0.60 N·m","6.0 N·m","24 N·m","96 N·m"],"correctIndices":[1],"explanation":"力の作用線までの垂直距離が0.25mなので、モーメントは24×0.25＝6.0 N·mです。","sourceLabel":"オリジナル問題｜試用"},{"id":"orig-pt-kine-002","courses":["pt"],"subject":"運動学","text":"同じヒンジを回そうとする四つの設定がある。距離は回転軸から力の作用線までの垂直距離とする。同じ向きに3 N·mのモーメントをつくる設定を2つ選べ。","choices":["15Nを0.20m","20Nを0.20m","25Nを0.10m","30Nを0.10m"],"correctIndices":[0,3],"explanation":"15×0.20と30×0.10はいずれも3 N·mです。力が大きくても、回転軸に近ければ同じモーメントになることがあります。","sourceLabel":"オリジナル問題｜試用"},{"id":"orig-pt-kine-003","courses":["pt"],"subject":"運動学","text":"手すりに軽く手を添えて両足でつま先立ちしたあと、膝の角度を保って踵をゆっくり床へ戻した。踵が落ちるのを抑える足関節底屈筋群の収縮はどれか。","choices":["求心性収縮","等尺性収縮","遠心性収縮","弛緩して張力を出さない"],"correctIndices":[2],"explanation":"踵を下ろすと、足関節はつま先立ちの位置から背屈方向に動きます。底屈筋群は伸ばされながら張力を出し、動きを抑えるので遠心性収縮です。","sourceLabel":"オリジナル問題｜試用"},{"id":"orig-pt-kine-004","courses":["pt"],"subject":"運動学","text":"水平な棒を一点で支え、支点の右側0.30mの位置に20Nの下向きの力を加えた。棒の重さを無視するとき、左側0.15mの位置で下向きに何Nを加えれば棒を水平に保てるか。","choices":["10N","20N","30N","40N"],"correctIndices":[3],"explanation":"左右で反対向きのモーメントが釣り合います。右は20×0.30＝6 N·m。左は6÷0.15＝40Nです。支点は棒を上向きに支えます。","sourceLabel":"オリジナル問題｜試用"},{"id":"orig-pt-phys-005","courses":["pt"],"subject":"生理学","text":"模擬心臓で、左心室に収縮直前に130mL、拍出直後に50mLの血液が残っていた。1回拍出量はどれか。","choices":["50mL","80mL","130mL","180mL"],"correctIndices":[1],"explanation":"1回拍出量は、収縮直前の容積から拍出直後に残った容積を引いた値です。130−50＝80mLです。","sourceLabel":"オリジナル問題｜試用"}]</script>
+<script id="bank" type="application/json">[{"id":"orig-pt-anat-001","courses":["pt"],"subject":"解剖学","text":"肘を机につけたまま、手のひらを上向きから下向きに返した。前腕に起こる骨の動きとして最も適切なのはどれか。","choices":["橈骨と尺骨が平行のまま一緒に回る","橈骨が尺骨の前を横切る","尺骨だけが橈骨の前を横切る","上腕骨が前腕で橈骨の前を横切る"],"correctIndices":[1],"explanation":"手のひらを下へ返す回内では、橈骨が尺骨の前を横切ります。肘が曲がる・伸びる運動とは別で、近位と遠位の橈尺関節が関わります。","sourceLabel":"オリジナル問題｜試用","group":"common"},{"id":"orig-pt-anat-002","courses":["pt"],"subject":"解剖学","text":"向かい合う二つの骨が動く関節を模式図にする。滑膜関節の説明として適切なものを2つ選べ。","choices":["関節腔には滑液がある","関節包の外層が滑液を分泌する","骨の端同士は骨組織で連続する","関節面を覆う軟骨は摩擦を減らす"],"correctIndices":[0,3],"explanation":"滑液のある関節腔と関節軟骨によって、関節面同士が滑らかに動けます。滑液を産生するのは、関節包の外層ではなく内側の滑膜です。","sourceLabel":"オリジナル問題｜試用","group":"common"},{"id":"orig-pt-anat-003","courses":["pt"],"subject":"解剖学","text":"膝を上から見た模式図で、大腿骨と脛骨の間に描かれた半月板に注目した。この構造の材質と働きの組み合わせで適切なのはどれか。","choices":["硝子軟骨：脛骨と腓骨を骨性に固定する","弾性軟骨：膝蓋骨を大腿骨へ引き寄せる","線維軟骨：関節面の適合を助け、荷重を分散する","緻密骨：大腿四頭筋の張力を直接脛骨へ伝える"],"correctIndices":[2],"explanation":"半月板は線維軟骨からなる構造で、大腿骨と脛骨の関節面の適合を助けます。接触面積が広がり、荷重が分散します。","sourceLabel":"オリジナル問題｜試用","group":"common"},{"id":"orig-pt-phys-001","courses":["pt"],"subject":"生理学","text":"模擬データでは、測定Aの心拍数は70回/分、1回拍出量は80mL。測定Bではそれぞれ100回/分、60mLだった。1分あたりに心臓から送り出される血液量の変化はどれか。","choices":["0.4 L/分減少","1.6 L/分減少","変わらない","0.4 L/分増加"],"correctIndices":[3],"explanation":"心拍出量は心拍数×1回拍出量。Aは5.6 L/分、Bは6.0 L/分なので、0.4 L/分増えています。1回拍出量だけを比べると逆に見えます。","sourceLabel":"オリジナル問題｜試用","group":"common"},{"id":"orig-pt-phys-002","courses":["pt"],"subject":"生理学","text":"呼吸の模型で、1回につき150mLはガス交換部まで届かないとする。Aは1回500mLで毎分12回、Bは1回300mLで毎分20回。1分あたりの肺胞換気量を比べた説明はどれか。","choices":["Aの方が1.2 L/分多い","Bの方が1.2 L/分多い","どちらも6.0 L/分","どちらも4.2 L/分"],"correctIndices":[0],"explanation":"肺胞換気量は（1回換気量−死腔量）×呼吸数。Aは4.2 L/分、Bは3.0 L/分です。総換気量はどちらも6.0 L/分ですが、浅く速い呼吸では死腔の分が多くなります。","sourceLabel":"オリジナル問題｜試用","group":"common"},{"id":"orig-pt-phys-003","courses":["pt"],"subject":"生理学","text":"同じ筋を使い、関節の位置を変えずに発揮する力を段階的に強めた。力を高める一般的な神経筋の仕組みを2つ選べ。","choices":["活動する運動単位を減らす","活動する運動単位を増やす","活動中の運動単位の発火頻度を上げる","筋線維の活動電位1回あたりの高さを段階的に増やす"],"correctIndices":[1,2],"explanation":"筋の力は、参加する運動単位を増やすことと、活動中の単位をより頻繁に発火させることで調節されます。活動電位1回の高さを力に合わせて調節する仕組みではありません。","sourceLabel":"オリジナル問題｜試用","group":"common"},{"id":"orig-pt-phys-004","courses":["pt"],"subject":"生理学","text":"密閉容器とゴム膜で吸気を再現する。ゴム膜を下へ引いて容器内を広げた直後、肺の模型に空気が入った。これに対応する実際の吸気の説明はどれか。","choices":["横隔膜が弛緩して下がり、肺胞内圧が大気圧より高くなる","横隔膜が収縮して上がり、肺胞内圧が大気圧より高くなる","横隔膜が弛緩して上がり、肺胞内圧が大気圧より低くなる","横隔膜が収縮して下がり、空気が流入する間は肺胞内圧が大気圧より低い"],"correctIndices":[3],"explanation":"吸気では横隔膜が収縮して下がり、胸郭内の容積が増えます。肺が広がると肺胞内圧が大気圧を下回り、空気が流入します。","sourceLabel":"オリジナル問題｜試用","group":"common"},{"id":"orig-pt-kine-001","courses":["pt"],"subject":"運動学","text":"前腕を水平に保つ単純化した模型で、肘の軸から0.25m離れた点に24Nのおもりを下向きに掛けた。前腕の自重を無視したとき、おもりが肘に生じさせるモーメントの大きさはどれか。","choices":["0.60 N·m","6.0 N·m","24 N·m","96 N·m"],"correctIndices":[1],"explanation":"力の作用線までの垂直距離が0.25mなので、モーメントは24×0.25＝6.0 N·mです。","sourceLabel":"オリジナル問題｜試用","group":"common"},{"id":"orig-pt-kine-002","courses":["pt"],"subject":"運動学","text":"同じヒンジを回そうとする四つの設定がある。距離は回転軸から力の作用線までの垂直距離とする。同じ向きに3 N·mのモーメントをつくる設定を2つ選べ。","choices":["15Nを0.20m","20Nを0.20m","25Nを0.10m","30Nを0.10m"],"correctIndices":[0,3],"explanation":"15×0.20と30×0.10はいずれも3 N·mです。力が大きくても、回転軸に近ければ同じモーメントになることがあります。","sourceLabel":"オリジナル問題｜試用","group":"common"},{"id":"orig-pt-kine-003","courses":["pt"],"subject":"運動学","text":"手すりに軽く手を添えて両足でつま先立ちしたあと、膝の角度を保って踵をゆっくり床へ戻した。踵が落ちるのを抑える足関節底屈筋群の収縮はどれか。","choices":["求心性収縮","等尺性収縮","遠心性収縮","弛緩して張力を出さない"],"correctIndices":[2],"explanation":"踵を下ろすと、足関節はつま先立ちの位置から背屈方向に動きます。底屈筋群は伸ばされながら張力を出し、動きを抑えるので遠心性収縮です。","sourceLabel":"オリジナル問題｜試用","group":"common"},{"id":"orig-pt-kine-004","courses":["pt"],"subject":"運動学","text":"水平な棒を一点で支え、支点の右側0.30mの位置に20Nの下向きの力を加えた。棒の重さを無視するとき、左側0.15mの位置で下向きに何Nを加えれば棒を水平に保てるか。","choices":["10N","20N","30N","40N"],"correctIndices":[3],"explanation":"左右で反対向きのモーメントが釣り合います。右は20×0.30＝6 N·m。左は6÷0.15＝40Nです。支点は棒を上向きに支えます。","sourceLabel":"オリジナル問題｜試用","group":"common"},{"id":"orig-pt-phys-005","courses":["pt"],"subject":"生理学","text":"模擬心臓で、左心室に収縮直前に130mL、拍出直後に50mLの血液が残っていた。1回拍出量はどれか。","choices":["50mL","80mL","130mL","180mL"],"correctIndices":[1],"explanation":"1回拍出量は、収縮直前の容積から拍出直後に残った容積を引いた値です。130−50＝80mLです。","sourceLabel":"オリジナル問題｜試用","group":"common"},{"id":"orig-pt-eval-001","courses":["pt"],"group":"special","subject":"PT評価学","text":"肘関節の角度を同じ肢位で2回記録した。初回は屈曲45°、次は屈曲70°だった。屈曲方向の角度変化はいくつか。","choices":["15°","25°","45°","115°"],"correctIndices":[1],"explanation":"同じ基準で測った2つの角度の差は70−45＝25°です。この数字だけでは関節の全可動域を示しません。","sourceLabel":"オリジナル問題｜試用"},{"id":"orig-pt-adl-001","courses":["pt"],"group":"special","subject":"ADL","text":"模擬練習で、立ち上がろうとする本人に、スタッフが手を触れず「足を少し手前へ」と一度伝えた。観察内容を最も正確に記録しているのはどれか。","choices":["身体を支えて介助した","道具を使わず声かけも行わなかった","足位置について声かけを1回行った。身体接触はなかった","立ち上がりに必要な介助量を全場面で確認した"],"correctIndices":[2],"explanation":"実際に行った声かけと、身体接触がなかった事実を分けて記録します。観察していない別の場面まで一般化しません。","sourceLabel":"オリジナル問題｜試用"},{"id":"orig-nursing-foundation-001","courses":["nursing"],"group":"common","subject":"基礎医学","text":"血液の成分を整理するカードを作る。酸素を結合して運ぶヘモグロビンを多く含むのはどれか。","choices":["血小板","リンパ球","赤血球","好中球"],"correctIndices":[2],"explanation":"赤血球には酸素を結合するヘモグロビンが多く含まれます。血小板は主に止血に関わり、リンパ球・好中球は白血球の一種です。","sourceLabel":"オリジナル問題｜試用"},{"id":"orig-nursing-observation-001","courses":["nursing"],"group":"special","subject":"基礎看護学","text":"演習で、規則的な呼吸を30秒間観察すると9回だった。この間と同じペースとすると、1分あたり何回か。","choices":["9回","12回","15回","18回"],"correctIndices":[3],"explanation":"30秒で9回なので、同じペースなら60秒で18回です。測った時間と回数を分けて記録すると換算を確認できます。","sourceLabel":"オリジナル問題｜試用"}]</script>
 <script>
 'use strict';
-const questions=JSON.parse(document.getElementById('bank').textContent);
-const byId=new Map(questions.map(q=>[q.id,q]));
-const subjects=[...new Set(questions.map(q=>q.subject))];
-function queueFor(kind,selectedSubject='',random=Math.random){
- const pool=(kind==='review'?wrongList():questions.filter(q=>!selectedSubject||q.subject===selectedSubject)).map(q=>q.id);
- for(let i=pool.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
- return pool;
-}
-function validatedQueue(ids,kind,selectedSubject,id){
- const allowed=q=>q&&(kind==='review'||!selectedSubject||q.subject===selectedSubject);
- const queue=[...new Set((Array.isArray(ids)?ids:[]).filter(key=>allowed(byId.get(key))))];
- if(queue.includes(id))return queue;
- return [id,...questions.filter(q=>q.id!==id&&allowed(q)&&kind==='regular').map(q=>q.id)];
-}
-const storeKey='sodateru-note.pt-preview.original.v1';
-const tabs={home:'ホーム',quiz:'問題を解く',notes:'ノート',stats:'成績',community:'育てるノート'};
-const main=document.getElementById('main'),nav=document.getElementById('nav');
-const blank=()=>({v:1,attempts:{},notes:{},resume:null});
-const validPick=(q,x)=>Number.isInteger(x)&&x>=0&&x<q.choices.length;
+const bank=JSON.parse(document.getElementById('bank').textContent);
+const index=new Map(bank.map(q=>[q.id,q]));
+const cfg={
+ pt:{label:'理学療法士（PT）',title:'PT国家試験対策',common:'解剖学 生理学 運動学 病理学 内科学 整形外科学 神経内科学 人間発達学 臨床心理学 精神医学 リハ概論',special:'PT評価学 運動療法 神経系PT 運動器PT ADL 物理療法 義肢装具 脳卒中 神経筋障害 脊髄損傷 小児 法規・研究'},
+ nursing:{label:'看護師',title:'看護師国家試験対策',common:'基礎医学',special:'基礎看護学'},
+ ot:{label:'作業療法士（OT）',title:'OT国家試験対策',common:'解剖学 生理学 運動学',special:'作業療法評価学'},
+ rad:{label:'診療放射線技師',title:'診療放射線技師国家試験対策',common:'基礎医学',special:'放射線物理学'}
+};
+const meta={
+ '解剖学':['🦴','#e8722a'],'生理学':['💓','#3ab5b5'],'運動学':['🏃','#7b61d6'],'病理学':['🔬','#c0392b'],'内科学':['🏥','#2d8a4e'],'整形外科学':['🦿','#3ab5b5'],'神経内科学':['🧠','#1a6fa8'],'人間発達学':['👶','#f5d547'],'臨床心理学':['💭','#e8722a'],'精神医学':['🌙','#7b61d6'],'リハ概論':['♿','#f5d547'],'PT評価学':['📋','#f5d547'],'運動療法':['🏋️','#e8722a'],'神経系PT':['🧠','#1a6fa8'],'運動器PT':['🦵','#c0392b'],'ADL':['🚶','#f5d547'],'物理療法':['⚡','#3ab5b5'],'義肢装具':['🦾','#7b61d6'],'脳卒中':['🩸','#1a6fa8'],'神経筋障害':['⚡','#e8722a'],'脊髄損傷':['🦴','#3ab5b5'],'小児':['🍼','#7b61d6'],'法規・研究':['📜','#2d8a4e'],'基礎医学':['🫀','#3ab5b5'],'基礎看護学':['🩺','#e8722a']
+};
+const tabs={home:['🏠','ホーム'],quiz:['📝','問題を解く'],notes:['📚','ノート'],stats:['📊','成績'],community:['🌱','育てるノート']};
+const key='sodateru-note.pt-preview.original.v1';
+const el=id=>document.getElementById(id);
+const root=el('main'),nav=el('nav');
+const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const validID=k=>typeof k==='string'&&Object.hasOwn(cfg,k);
+const questions=(code)=>bank.filter(q=>q.courses.includes(code));
+const safeInt=(q,i)=>Number.isInteger(i)&&i>=0&&i<q.choices.length;
+const correct=(q,chosen)=>chosen.length===q.correctIndices.length&&new Set(chosen).size===chosen.length&&chosen.every(i=>q.correctIndices.includes(i));
+const blank=()=>({v:1,course:'pt',attempts:{},notes:{},stars:{},resumes:{},examDates:{},demoMember:false});
 function restore(raw){
-  const safe=blank();
-  try{
-    const x=JSON.parse(raw);
-    if(x?.v!==1)return safe;
-    for(const q of questions){
-      if(typeof x.attempts?.[q.id]==='boolean')safe.attempts[q.id]=x.attempts[q.id];
-      if(typeof x.notes?.[q.id]==='string')safe.notes[q.id]=x.notes[q.id].slice(0,600);
-    }
-    const q=byId.get(x.resume?.id);
-    if(q){
-      const selected=[...new Set((Array.isArray(x.resume.selected)?x.resume.selected:[]).filter(i=>validPick(q,i)))].slice(0,q.correctIndices.length);
-      const kind=['regular','review','single'].includes(x.resume.kind)?x.resume.kind:'regular';
-      const subject=kind==='regular'&&x.resume.subject===q.subject?q.subject:'';
-      const queue=kind==='single'?[q.id]:validatedQueue(x.resume.queue,kind,subject,q.id);
-      safe.resume={id:q.id,selected,graded:x.resume.graded===true&&selected.length===q.correctIndices.length,kind,subject,queue};
-    }
-  }catch{}
-  return safe;
+ const d=blank();let a;
+ try{a=JSON.parse(raw)}catch{return d}
+ if(a?.v!==1)return d;
+ if(validID(a.course))d.course=a.course;
+ d.demoMember=a.demoMember===true;
+ for(const q of bank){
+  if(typeof a.attempts?.[q.id]==='boolean')d.attempts[q.id]=a.attempts[q.id];
+  if(typeof a.notes?.[q.id]==='string')d.notes[q.id]=a.notes[q.id].slice(0,600);
+  if(a.stars?.[q.id]===true)d.stars[q.id]=true;
+ }
+ for(const code of Object.keys(cfg)){
+  if(/^\d{4}-\d{2}-\d{2}$/.test(a.examDates?.[code]))d.examDates[code]=a.examDates[code];
+  const r=a.resumes?.[code]??(code==='pt'?a.resume:null),q=index.get(r?.id);
+  if(!q?.courses.includes(code))continue;
+  const kind=['regular','review','single'].includes(r.kind)?r.kind:'regular';
+  const group=['common','special'].includes(r.group)&&q.group===r.group?r.group:'all';
+  const subject=r.subject===q.subject?q.subject:'';
+  const available=questions(code).filter(p=>(!subject||p.subject===subject)&&(group==='all'||p.group===group)).map(p=>p.id);
+  const queue=kind==='single'?[q.id]:[...new Set((Array.isArray(r.queue)?r.queue:[]).filter(x=>available.includes(x)))];
+  const selected=[...new Set((Array.isArray(r.selected)?r.selected:[]).filter(i=>safeInt(q,i)))].slice(0,q.correctIndices.length);
+  d.resumes[code]={id:q.id,queue:queue.includes(q.id)?queue:[q.id,...(kind==='regular'?available.filter(id=>id!==q.id):[])],selected,graded:r.graded===true&&selected.length===q.correctIndices.length,kind,group,subject};
+ }
+ return d;
 }
-function grade(q,selected){
-  const expected=new Set(q.correctIndices);
-  return new Set(selected).size===selected.length&&selected.length===expected.size&&selected.every(i=>expected.has(i));
+let data=blank(),saved=true,view='home',group='common',open=null,message='',detail='text';
+try{data=restore(window.localStorage.getItem(key))}catch{saved=false}
+function save(){try{window.localStorage.setItem(key,JSON.stringify(data));saved=true}catch{saved=false}}
+function button(label,action,css='btn-secondary',attrs='',disabled=false){return '<button type="button" class="'+css+'" data-a="'+action+'" '+attrs+(disabled?' disabled':'')+'>'+escapeHTML(label)+'</button>'}
+const decorated=(text,icon)=>'<span aria-hidden="true">'+icon+'</span> '+escapeHTML(text);
+function progress(list){
+ const attempts=list.map(q=>data.attempts[q.id]).filter(x=>typeof x==='boolean');
+ const good=attempts.filter(Boolean).length;
+ return {done:attempts.length,good,rate:attempts.length?Math.round(100*good/attempts.length)+'%':'－%'};
 }
-let study=blank(),saved=true,view='home',open=null,noteMessage='';
-try{study=restore(window.localStorage.getItem(storeKey))}catch{saved=false}
-function persist(){
-  try{window.localStorage.setItem(storeKey,JSON.stringify(study));saved=true}catch{saved=false}
+function section(label){return '<h1 class="supplement-title">'+escapeHTML(label)+'</h1>'}
+const empty=(t)=>'<p class="empty-note">'+escapeHTML(t)+'</p>';
+function categoryCards(){
+ const list=questions(data.course),names=cfg[data.course][group].split(' ');
+ return '<div class="category-tabs">'+['common','special'].map(k=>'<button type="button" data-a="group" data-group="'+k+'" class="cat-main-tab'+(k===group?' active':'')+'" aria-pressed="'+(k===group)+'">'+(k==='common'?'共通問題':'専門問題')+'</button>').join('')+'</div><div class="category-grid">'+names.map(s=>{
+  const [icon,color]=meta[s]??['📖','#3ab5b5'],qs=list.filter(q=>q.group===group&&q.subject===s);
+  return '<button type="button" class="category-card" style="border-top-color:'+color+'" data-a="subject" data-subject="'+escapeHTML(s)+'" '+(qs.length?'':'disabled')+'><span class="cat-icon" aria-hidden="true">'+icon+'</span><span class="cat-name">'+escapeHTML(s)+'</span><span class="cat-count">'+(qs.length?qs.length+'問':'準備中')+'</span><span class="cat-rate">'+progress(qs).rate+'</span></button>';
+ }).join('')+'</div>';
 }
-function choose(q,selected,index){
-  if(!validPick(q,index))return selected;
-  if(selected.includes(index))return selected.filter(x=>x!==index);
-  if(q.correctIndices.length===1)return [index];
-  return selected.length<q.correctIndices.length?[...selected,index]:selected;
+function randomButtons(){
+ const list=questions(data.course);
+ return '<div class="random-btns">'+[['all','🎲','全問ランダム'],['common','📘','共通問題ランダム'],['special','📗','専門問題ランダム']].map(([k,icon,label])=>{
+   const qs=list.filter(q=>k==='all'||q.group===k);
+   return '<button type="button" class="random-btn random-btn-'+k+'" data-a="random" data-group="'+k+'" '+(qs.length?'':'disabled')+'><span aria-hidden="true">'+icon+'</span><span class="btn-label">'+label+'<span class="btn-sub">'+(qs.length?(k==='all'?'共通＋専門すべてから出題':new Set(qs.map(x=>x.subject)).size+'科目 / '+qs.length+'問'):'準備中')+'</span></span><span class="btn-arrow" aria-hidden="true">›</span></button>';
+ }).join('')+'</div>';
 }
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-const btn=(label,action,extra='',primary=false,disabled=false)=>'<button type="button" class="btn'+(primary?' primary':'')+'" data-a="'+esc(action)+'" '+extra+(disabled?' disabled':'')+'>'+esc(label)+'</button>';
-const summary=()=>questions.reduce((s,q)=>{const a=study.attempts[q.id];if(a===true)s.correct++;if(typeof a==='boolean')s.done++;if(a===false)s.wrong++;return s},{correct:0,done:0,wrong:0});
-const storageText=()=>saved?'学習記録は、このブラウザに保存されます。別の端末・ブラウザには引き継がれません。':'このブラウザに保存できません。ページを閉じると直近の変更を失う場合があります。';
-const wrongList=()=>questions.filter(q=>study.attempts[q.id]===false);
-function resumeStatus(){
- const r=study.resume,q=r&&byId.get(r.id);
- return q?(r.kind==='review'?'復習':r.subject||q.subject)+' ・ '+(r.graded?'解説まで確認済み':'解答途中'):'';
-}
-function subjectButtons(){
- return '<div class="subject-grid">'+subjects.map(s=>btn(s+'（'+questions.filter(q=>q.subject===s).length+'問）','subject','data-subject="'+esc(s)+'"')).join('')+'</div>';
+function feed(){
+ const pt=[['回内・回外','橈骨と尺骨の位置関係で覚える','解剖学'],['心拍出量','心拍数 × 一回拍出量','生理学'],['モーメント','力 × 作用線までの垂直距離','運動学']];
+ const nursing=[['呼吸の観察','回数と測った時間をセットで整理','基礎看護学'],['脈拍の換算','観察した回数から1分あたりへ','基礎看護学'],['赤血球の役割','ヘモグロビンで酸素を運ぶ','基礎医学']];
+ const all=data.course==='pt'?pt:data.course==='nursing'?nursing:[];
+ return section('育てるノート')+'<p class="small-note">タイムラインの見本です。画像と文章はこのアプリのサンプルで、実際の投稿ではありません。</p>'+
+   (all.length?all.slice(0,data.demoMember?all.length:1).map(([title,desc,subject])=>'<article class="preview-panel"><p class="question-meta">見本投稿 ・ '+escapeHTML(subject)+'</p><figure class="note-figure"><svg role="img" aria-label="'+escapeHTML(title+'：'+desc)+'" width="100%" viewBox="0 0 320 110"><rect x="4" y="4" width="312" height="102" rx="12" fill="#fdf6cc"/><circle cx="34" cy="34" r="12" fill="#e8722a"/><text x="55" y="42" fill="#1a2847" font-size="20" font-weight="700">'+escapeHTML(title)+'</text><text x="22" y="76" fill="#1a2847" font-size="13">'+escapeHTML(desc)+'</text></svg><figcaption>'+escapeHTML(desc)+'</figcaption></figure></article>').join(''):empty('この資格の見本投稿は準備中です。'))+
+   (data.demoMember?'<p class="small-note">デモ登録済み ・ 見本をすべて表示しています。</p>':button('デモ登録で見本をすべて見る','register','btn-primary'))+
+   button('受験する資格を変更','courses');
 }
 function quiz(){
- if(open){
-  const q=byId.get(open.id);const right=open.graded&&grade(q,open.selected);
-  const position=open.queue.indexOf(q.id);
-  const next=open.queue[position+1];
-  const label=open.kind==='review'?'復習':open.kind==='single'?'ノートから':open.subject||'全科目ランダム';
-  const cards=q.choices.map((choice,i)=>'<button type="button" data-a="choice" data-n="'+i+'" class="choice" aria-pressed="'+open.selected.includes(i)+'"'+(open.graded?' disabled':'')+'>'+esc((i+1)+'. '+choice)+'</button>').join('');
-  const feedback=open.graded?'<section class="card" aria-label="解説"><h2 class="'+(right?'receipt':'wrong')+'">'+(right?'正解':'もう一度できるように')+'</h2><p><strong>正答：'+q.correctIndices.map(i=>esc(q.choices[i])).join('、')+'</strong></p><p>'+esc(q.explanation)+'</p><label for="memo"><strong>自分のメモ</strong> <span class="subtle">非公開・600字まで</span></label><textarea id="memo" maxlength="600">'+esc(study.notes[q.id]||'')+'</textarea><div class="buttons">'+btn('メモを保存','memo')+(next?btn('次の問題','next','',true):btn(open.kind==='single'?'自分のノートへ':'この回を終える','finish','',true))+'</div><p id="memo-info" class="'+(saved?'receipt':'error')+'" role="status">'+esc(noteMessage)+'</p></section>':'';
-  return '<div class="quiz-bar"><span>'+esc(label)+' ・ '+(position+1)+' / '+open.queue.length+'問</span>'+btn(open.kind==='review'?'成績へ':open.kind==='single'?'ノートへ':'出題方法を選ぶ',open.kind==='review'?'stats':open.kind==='single'?'notes':'subjects')+'</div><section class="card"><p class="badge">'+esc(q.subject)+' ・ 新作</p><h1>'+esc(q.text)+'</h1><p>'+q.correctIndices.length+'つ選んでください</p><div class="choices">'+cards+(!open.graded?btn('解答を確認する','grade','',true,open.selected.length!==q.correctIndices.length):'')+'</div></section>'+feedback;
- }
- return '<section class="card hero"><p class="badge">PT基礎</p><h1>出題方法を選ぶ</h1><p>出題を始めると、問題と選択肢が1問ずつ表示されます。</p><div class="buttons">'+btn('全科目ランダム（'+questions.length+'問）','random','',true)+(study.resume?btn('続きから','resume'):'')+'</div></section><section class="card"><h2>指定科目だけ解く</h2>'+subjectButtons()+'</section>';
+ if(!open)return section('出題方法を選ぶ')+categoryCards()+randomButtons();
+ const q=index.get(open.id),pos=open.queue.indexOf(q.id),last=pos+1>=open.queue.length;
+ const color=(meta[q.subject]??['','#e8722a'])[1];
+ const feedback=open.graded?'<section class="answer-panel show" aria-label="解説"><div class="answer-result '+(correct(q,open.selected)?'correct':'wrong')+'">'+(correct(q,open.selected)?'○ 正解！':'× 不正解')+'</div><div class="explanation-tabs">'+button('📖 解説','text','exp-tab'+(detail==='text'?' active':''))+button('🖼 資料','material','exp-tab'+(detail==='material'?' active':''))+button('✏️ メモ','memo-tab','exp-tab'+(detail==='memo'?' active':''))+'</div><div class="exp-content">'+(detail==='memo'?'<label for="memo">自分のメモ（非公開）</label><textarea id="memo" class="modal-input" maxlength="600">'+escapeHTML(data.notes[q.id]||'')+'</textarea>'+button('メモを保存','memo','btn-primary')+'<p role="status" id="memo-info">'+escapeHTML(message)+'</p>':detail==='material'?empty('この問題に資料画像はありません。'):'<p><strong>正答：'+q.correctIndices.map(i=>escapeHTML(q.choices[i])).join('、')+'</strong></p><p class="exp-text">'+escapeHTML(q.explanation)+'</p>')+'</div></section>':'';
+ return '<div class="quiz-header"><div class="quiz-progress-text"><strong>'+(pos+1)+'</strong> / '+open.queue.length+' 問</div><div class="quiz-category-badge">'+escapeHTML(q.subject)+'</div></div><div class="quiz-progress-bar" role="progressbar" aria-label="出題の進み具合" aria-valuenow="'+(pos+1)+'" aria-valuemin="0" aria-valuemax="'+open.queue.length+'"><div class="quiz-progress-fill" style="width:'+100*(pos+1)/open.queue.length+'%"></div></div><div class="question-card" style="border-top-color:'+color+'"><div class="question-meta">育てるノート オリジナル'+(q.correctIndices.length>1?' ／ '+q.correctIndices.length+'つ選べ':'')+'</div><h1 class="question-text">'+escapeHTML(q.text)+'</h1></div><div class="choices-list">'+q.choices.map((choice,i)=>'<button type="button" data-a="choice" data-n="'+i+'" class="choice-btn'+(open.graded&&q.correctIndices.includes(i)?' correct':open.graded&&open.selected.includes(i)?' wrong':open.selected.includes(i)?' selected':'')+'" aria-pressed="'+open.selected.includes(i)+'" '+(open.graded?'disabled':'')+'><span class="choice-num">'+(i+1)+'</span><span>'+escapeHTML(choice)+'</span></button>').join('')+'</div>'+feedback+'<div class="quiz-actions">'+
+ (open.graded?button(last?'この回を終える':'次の問題','next','btn-primary'):q.correctIndices.length>1?button('解答を確認','grade','btn-primary','',open.selected.length!==q.correctIndices.length)+button(last?'終了':'スキップ','next'):button(last?'終了':'スキップ','next'))+
+ '<button type="button" class="btn-secondary bookmark" data-a="star" aria-label="しおり" aria-pressed="'+!!data.stars[q.id]+'">'+(data.stars[q.id]?'🌟':'⭐')+'</button></div>';
 }
 function body(){
- const {correct,done,wrong}=summary();
+ const list=questions(data.course),stats=progress(list),r=data.resumes[data.course];
  if(view==='quiz')return quiz();
- if(view==='review')return '<section class="card"><h1>間違えた問題</h1><p>復習待ちの問題はありません。</p><div class="buttons">'+btn('出題方法を選ぶ','subjects')+'</div></section>';
- if(view==='finished')return '<section class="card hero"><h1>この回の出題が終わりました</h1><p>解答と保存したメモは、成績・ノートから確認できます。</p><div class="buttons">'+btn('新しく問題を解く','subjects','',true)+btn('成績へ','stats')+'</div></section>';
- if(view==='notes')return '<section class="card"><h1>自分のノート</h1><p class="muted">解説画面で保存したメモです。ほかの人には公開されません。</p></section>'+questions.filter(q=>study.notes[q.id]).map(q=>'<section class="card"><h2>'+esc(q.subject)+'</h2><p class="note-body">'+esc(study.notes[q.id])+'</p>'+btn('問題を開く','open','data-id="'+esc(q.id)+'"')+'</section>').join('');
- if(view==='stats')return '<section class="card"><h1>成績</h1><p>解答済み '+done+' / '+questions.length+'問</p><p>最新の解答で正解 '+correct+'問</p><div class="buttons">'+btn('間違えた問題を復習（'+wrong+'問）','review','',true)+'</div></section>';
- if(view==='community')return '<section class="card"><p class="badge">今後の機能</p><h1>みんなのノート</h1><p>同じ科目に取り組む仲間の「覚え方」や「まとめ画像」を、問題と一緒に見られる場所を考えています。</p><p class="muted">この試用版では登録や投稿はできません。問題・解説・自分のノートはゲストのまま使えます。</p></section>';
- return '<section class="card hero"><p class="badge">PT基礎 · オリジナル12問</p><h1>まずは6割を確実に。</h1><p>問題を解いて、覚え方を自分のノートに。</p><progress class="meter" aria-label="解答済み" max="'+questions.length+'" value="'+done+'"></progress><p class="muted">解答済み '+done+' / '+questions.length+'問</p><div class="buttons">'+(study.resume?btn('続きから','resume','',true)+ '<p class="subtle">'+esc(resumeStatus())+'</p>':'')+btn('出題方法を選ぶ','subjects','',!study.resume)+(wrong?btn('間違えた問題を復習（'+wrong+'問）','review'):'')+'</div></section><section class="card"><h2>科目から始める</h2>'+subjectButtons()+'</section><section class="card"><h2>登録なしで使えます</h2><p class="muted">'+esc(storageText())+' プライベートブラウズや履歴データの削除では消えることがあります。試用版に個人情報は入力しないでください。</p></section>';
+ if(view==='home')return categoryCards()+(r?'<div class="quiz-actions">'+button('続きから','resume','btn-primary')+'</div>':'')+randomButtons();
+ if(view==='courses')return section('受験する資格')+'<p class="small-note">資格を切り替えても、前の学習記録は残ります。</p><div class="preview-stack">'+Object.entries(cfg).map(([id,c])=>button(c.label+(questions(id).length?'':'（準備中）'),'course','btn-secondary','data-course="'+id+'"')).join('')+'</div>'+button('ホームに戻る','home');
+ if(view==='register')return section('ユーザー登録（デモ）')+'<div class="preview-panel"><p>登録後の画面を試せます。メール・パスワードは入力せず、本物のアカウントは作成しません。</p><label for="reg-course">受験する資格</label><select id="reg-course" class="modal-input">'+Object.entries(cfg).map(([id,c])=>'<option value="'+id+'"'+(id===data.course?' selected':'')+'>'+escapeHTML(c.label)+(questions(id).length?'':'（準備中）')+'</option>').join('')+'</select>'+button('デモ登録してタイムラインへ','demo-register','btn-primary')+button('戻る','community')+'</div>';
+ if(view==='community')return feed();
+ if(view==='finished')return section('この回の出題が終わりました')+button('出題方法を選ぶ','quiz','btn-primary')+button('成績へ','stats');
+ if(view==='notes'){
+  const noted=list.filter(q=>data.notes[q.id]||data.stars[q.id]);
+  return section('ノート')+'<p class="small-note">自分のメモとしおりは非公開です。</p>'+(noted.length?noted.map(q=>'<article class="preview-panel"><p class="question-meta">'+escapeHTML(q.subject)+'</p><p>'+escapeHTML(q.text)+'</p><p class="memo-content">'+escapeHTML(data.notes[q.id]||'')+'</p>'+button('問題を開く','single','btn-secondary','data-id="'+q.id+'"')+'</article>').join(''):empty('メモやしおりはまだありません。'));
+ }
+ return section('成績')+'<div class="progress-card"><h3>📈 全体の進捗</h3><div class="progress-bar-wrap"><div class="progress-bar" style="width:'+(list.length?100*stats.done/list.length:0)+'%"></div></div><div class="progress-stats"><span>'+stats.done+' / '+list.length+'問 完了</span><span>正答率 <strong>'+stats.rate+'</strong></span></div></div>'+button('間違えた問題を復習','review','btn-primary','',stats.done===stats.good)+button('受験する資格を変更','courses');
+}
+function countdown(){
+ const d=data.examDates[data.course];if(!d)return '－';
+ const target=new Date(d+'T00:00:00'),now=new Date();now.setHours(0,0,0,0);
+ const diff=Math.round((target-now)/86400000);return Number.isFinite(diff)?String(Math.max(0,diff)):'－';
 }
 function render(focus=true){
- nav.innerHTML=Object.entries(tabs).map(([k,v])=>'<button type="button" data-a="nav" data-view="'+k+'"'+((view==='review'?'stats':view==='finished'?'quiz':view)===k?' aria-current="page"':'')+'>'+v+'</button>').join('');
- main.innerHTML=body()+(!saved&&view!=='home'?'<p role="status" class="error">'+esc(storageText())+'</p>':'');
- if(focus){main.focus({preventScroll:true});window.scrollTo(0,0)}
+ el('course-label').textContent=cfg[data.course].title;
+ el('countdown-days').textContent=countdown();
+ const active=['finished'].includes(view)?'quiz':['courses','register'].includes(view)?'community':view;
+ nav.innerHTML=Object.entries(tabs).map(([id,[icon,label]])=>'<button type="button" class="nav-tab'+(id===active?' active':'')+'" data-a="'+id+'" '+(id===active?'aria-current="page"':'')+'><span class="tab-icon" aria-hidden="true">'+icon+'</span>'+label+'</button>').join('');
+ root.innerHTML=body()+(!saved?'<p role="status" class="small-note">このブラウザに保存できません。閉じると変更が失われる場合があります。</p>':'');
+ if(focus){root.focus({preventScroll:true});window.scrollTo(0,0)}
 }
-function showQuestion(item){
- open=structuredClone(item);view='quiz';
- study.resume=structuredClone(open);persist();noteMessage='';render();
+function shuffle(ids,random=Math.random){const pool=[...ids];for(let i=pool.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return pool}
+function display(item){open=item;view='quiz';detail='text';message='';stash();render()}
+function stash(){data.resumes[data.course]=structuredClone(open);save()}
+function start(kind,scope='all',subject=''){
+ const ids=questions(data.course).filter(q=>(scope==='all'||q.group===scope)&&(!subject||q.subject===subject)&&(kind!=='review'||data.attempts[q.id]===false)).map(q=>q.id);
+ if(!ids.length)return;
+ const queue=shuffle(ids);display({id:queue[0],queue,kind,group:scope,subject,selected:[],graded:false});
 }
-function startSession(kind='regular',subject=''){
- if(subject&&!subjects.includes(subject))return;
- const queue=queueFor(kind,subject);
- if(!queue.length){open=null;view='review';render();return}
- showQuestion({id:queue[0],selected:[],graded:false,kind,subject,queue});
+function mark(){
+ const q=index.get(open.id);
+ if(open.graded||open.selected.length!==q.correctIndices.length)return;
+ open.graded=true;data.attempts[q.id]=correct(q,open.selected);
+ detail='text';stash();render(false);
+ const feedback=root.querySelector('[aria-label="解説"]');feedback?.scrollIntoView({block:'nearest'});
 }
-document.body.addEventListener('click',event=>{
- const b=event.target.closest('button[data-a]');
- if(!b||b.disabled)return;
- const {a,id,n}=b.dataset;
- if(a==='resume'&&study.resume)return showQuestion(study.resume);
- if(a==='open'&&byId.has(id))return showQuestion({id,selected:[],graded:false,kind:'single',subject:'',queue:[id]});
- if(a==='random')return startSession();
- if(a==='subject')return startSession('regular',b.dataset.subject);
- if(a==='review')return startSession('review');
- if(a==='next'&&open?.graded){
-  const next=open.queue[open.queue.indexOf(open.id)+1];
-  if(next)return showQuestion({...open,id:next,selected:[],graded:false});
- }
- if(a==='finish'&&open?.graded){
-  view=open.kind==='single'?'notes':'finished';open=null;study.resume=null;persist();render();return;
+document.body.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
+ const a=b.dataset.a,n=Number(b.dataset.n);
+ if(a==='countdown'){el('exam-date').value=data.examDates[data.course]??'';el('exam-dialog').showModal();return}
+ if(a==='date-save'){const dt=el('exam-date').value;if(dt)data.examDates[data.course]=dt;else delete data.examDates[data.course];save();el('exam-dialog').close();render(false);return}
+ if(a==='date-close'){el('exam-dialog').close();return}
+ if(a==='group'&&['common','special'].includes(b.dataset.group)){group=b.dataset.group;render(false);root.querySelector('[data-a="group"][data-group="'+group+'"]')?.focus();return}
+ if(a==='subject')return start('regular',group,b.dataset.subject);
+ if(a==='random')return start('regular',b.dataset.group);
+ if(a==='review')return start('review');
+ if(a==='resume'&&data.resumes[data.course])return display(structuredClone(data.resumes[data.course]));
+ if(a==='single'&&questions(data.course).some(q=>q.id===b.dataset.id))return display({id:b.dataset.id,queue:[b.dataset.id],kind:'single',group:'all',subject:'',selected:[],graded:false});
+ if(a==='course'||a==='demo-register'){
+  const value=a==='course'?b.dataset.course:el('reg-course').value;
+  if(!validID(value))return;
+  data.course=value;if(a==='demo-register')data.demoMember=true;save();open=null;group='common';view=a==='course'?'home':'community';render();return;
  }
  if(a==='choice'&&open&&!open.graded){
-  open.selected=choose(byId.get(open.id),open.selected,Number(n));
-  study.resume=structuredClone(open);persist();render(false);
-  main.querySelector('[data-a="choice"][data-n="'+Number(n)+'"]')?.focus({preventScroll:true});return;
+  const q=index.get(open.id);
+  if(!safeInt(q,n))return;
+  if(q.correctIndices.length===1){open.selected=[n];mark();return}
+  if(open.selected.includes(n))open.selected=open.selected.filter(i=>i!==n);
+  else if(open.selected.length<q.correctIndices.length)open.selected.push(n);
+  stash();render(false);root.querySelector('[data-n="'+n+'"]')?.focus({preventScroll:true});return;
  }
- if(a==='grade'&&open&&!open.graded){
-  const q=byId.get(open.id);
-  if(open.selected.length!==q.correctIndices.length)return;
-  open.graded=true;study.attempts[q.id]=grade(q,open.selected);
-  study.resume=structuredClone(open);persist();render(false);
-  const feedback=main.querySelector('[aria-label="解説"]');
-  feedback.tabIndex=-1;feedback.focus({preventScroll:true});feedback.scrollIntoView({block:'nearest'});return;
+ if(a==='grade'&&open)return mark();
+ if(a==='star'&&open){if(data.stars[open.id])delete data.stars[open.id];else data.stars[open.id]=true;save();b.setAttribute('aria-pressed',!!data.stars[open.id]);b.textContent=data.stars[open.id]?'🌟':'⭐';return}
+ if(a==='next'&&open){
+  const id=open.queue[open.queue.indexOf(open.id)+1];
+  if(id)return display({...open,id,selected:[],graded:false});
+  delete data.resumes[data.course];save();view=open.kind==='single'?'notes':'finished';open=null;render();return;
  }
+ if(['text','material','memo-tab'].includes(a)&&open?.graded){detail=a==='memo-tab'?'memo':a;render(false);root.querySelector('[data-a="'+a+'"]')?.focus();return}
  if(a==='memo'&&open?.graded){
-  const memo=main.querySelector('#memo').value.trim().slice(0,600);
-  if(memo)study.notes[open.id]=memo;else delete study.notes[open.id];
-  persist();noteMessage=saved?(memo?'このブラウザに保存しました。':'メモを削除しました。'):'保存できませんでした。入力は画面に残っています。';
-  const info=main.querySelector('#memo-info');info.className=saved?'receipt':'error';info.textContent=noteMessage;return;
+  const m=el('memo').value.trim().slice(0,600);
+  if(m)data.notes[open.id]=m;else delete data.notes[open.id];save();
+  message=saved?(m?'このブラウザに保存しました。':'メモを削除しました。'):'保存できませんでした。';el('memo-info').textContent=message;return;
  }
- if(a==='subjects'||a==='stats'||a==='notes'||a==='nav'){
-  open=null;noteMessage='';
-  view=a==='nav'?b.dataset.view:a==='subjects'?'quiz':a;
-  render();
- }
+ if(['home','quiz','notes','stats','community','courses','register'].includes(a)){view=a;open=null;render()}
 });
 render(false);
 </script>
-</body>
-</html>
+</body></html>
